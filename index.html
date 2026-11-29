@@ -96,7 +96,7 @@ mark{background:#ffe6a3;color:inherit;border-radius:3px}
 .vtoggle{flex:none;display:flex;align-items:center;gap:7px;margin-left:auto;border:1px solid var(--line);background:var(--card);border-radius:30px;padding:5px 10px 5px 6px;min-height:38px;font-size:13px;white-space:nowrap}
 .vtoggle i{width:34px;height:20px;border-radius:30px;background:#b9aa9d;position:relative;flex:none;transition:background .2s}
 .vtoggle i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
-.vtoggle[aria-checked="true"]{border-color:#c4231b;font-weight:700}
+.vtoggle[aria-checked="true"]{border-color:#c4231b}
 .vtoggle[aria-checked="true"] i{background:#c4231b}
 .vtoggle[aria-checked="true"] i::after{transform:translateX(14px)}
 .lyrics{white-space:pre-wrap;font-size:17px;line-height:2}
@@ -251,7 +251,7 @@ function fillFilters(songs){
 }
 const options=(k,label)=>`<select data-f="${k}" aria-label="${label}"></select>`;
 function songsPage(){
-  $("#main").innerHTML=`<div class="titlebar"><h2>${L("Search Songs","பாடல் தேடல்")}</h2><button class="vtoggle" id="vid" role="switch"><i></i><span></span></button></div>
+  $("#main").innerHTML=`<div class="titlebar"><h2>${L("Songs","பாடல்கள்")}</h2><button class="vtoggle" id="vid" role="switch"><i></i><span></span></button></div>
   <div class="searchwrap"><div class="sbox"><input id="q" type="search" autocomplete="off" placeholder="${L("Tamil or Thanglish…","தமிழ் அல்லது Thanglish…")}" value="${esc(state.q)}" aria-label="Search"><button id="clr" type="button" aria-label="${L("Clear search words","தேடல் சொல்லை நீக்கு")}"${state.q?"":" hidden"}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></span></button></div>
   </div>
   <div class="filters">${options("m",L("All Movies","எல்லாப் படங்கள்"))}${options("y",L("All Years","எல்லா ஆண்டுகள்"))}${options("s",L("All Singers","எல்லாப் பாடகர்கள்"))}${options("md",L("All Music Directors","எல்லா இசையமைப்பாளர்கள்"))}</div>
@@ -278,7 +278,7 @@ function results(){
   const list=matched.filter(({d})=>video(d.s));
   fillFilters((r.list.length?r.list.map(x=>x.d.s):SONGS).filter(video));
   $("#vid").setAttribute("aria-checked",state.v);
-  $("#vid span").textContent="Video Songs"+" ("+matched.filter(({d})=>yt(d.s)).length+")";
+  $("#vid span").textContent="Only Video Songs"+" ("+matched.filter(({d})=>yt(d.s)).length+")";
   $("#count").innerHTML=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?(state.v&&matched.length?L("No songs with video here. Turn off the video filter.","இங்கு காணொளி உள்ள பாடல் இல்லை. காணொளி வடிகட்டியை அணைக்கவும்."):r.list.length?L("No songs match these choices. Tap Clear to start again.","இந்தத் தேர்வுகளுக்குப் பாடல் இல்லை. ‘Clear’ என்பதை அழுத்தவும்."):L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்.")):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"Showing results: ")+tally(list);
   $("#reset").hidden=!(state.q||state.v||FILTERS.some(k=>state[k]));
   $("#res").innerHTML=list.slice(0,state.n).map(({d})=>{const s=d.s,u=yt(s),name=esc(songName(s));
