@@ -36,7 +36,7 @@ p{margin:0 0 14px}
 .carousel{margin:0 -16px;position:relative;background:#1d0b0e}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .track::-webkit-scrollbar{display:none}
-.track img{flex:0 0 100%;width:100%;height:min(118vw,520px);object-fit:contain;scroll-snap-align:center}
+.track img{flex:0 0 100%;width:100%;aspect-ratio:3/2;height:auto;object-fit:contain;scroll-snap-align:center}
 .dots{display:flex;justify-content:center;gap:2px;padding:4px 0}
 .dots button{width:20px;height:20px;border:0;background:none;display:grid;place-items:center}
 .dots button::after{content:"";width:7px;height:7px;border-radius:9px;background:#ffffff55}
@@ -111,6 +111,7 @@ footer a{color:#ffd98a}
 <script>
 const EMAIL="maruthakasi.a@gmail.com";
 const PHOTOS=[4,10,7,9,11,8,3,5,2,1,6];
+const SLIDES=[11,9,8,3,2]; /* landscape photos only */
 const CAP={4:["Portrait","உருவப்படம்"],1:["At a Kannadasan commemoration function","கண்ணதாசன் நினைவு விழாவில்"],2:["Being honoured on stage","மேடையில் சிறப்பு"],6:["On stage with the honour shawl","பொன்னாடையுடன் மேடையில்"],9:["In thought","சிந்தனையில்"],10:["At work, writing","எழுதும் பணியில்"],8:["Writing","எழுதும்போது"]};
 const SHOTS=window.PHOTO_DATA||{};
 const src=(p,s)=>SHOTS[p]||`photos/${p}${s||""}.jpg`;
@@ -228,7 +229,7 @@ const para=a=>a.map(x=>`<p>${L(...x)}</p>`).join("");
 const timeline=a=>`<ul class="time">${a.map(x=>`<li><b>${L(x[0],x[1])}</b>${L(x[2],x[3])}</li>`).join("")}</ul>`;
 const INTRO=[["Kavignar A. Maruthakasi was a Tamil poet and film lyricist who brought simple, everyday Tamil into film songs. His first film lyric appeared in <i>Mayavathi</i> (1949). Over the following decades he wrote more than 4,000 songs for over 250 films, many of which are still loved today.","கவிஞர் அ. மருதகாசி, எளிய மக்கள் தமிழைத் திரைப்பாடல்களில் ஒலிக்கச் செய்த கவிஞர். 1949-ல் வெளியான ‘மாயாவதி’ படத்தில் இவரது முதல் திரைப்பாடல் இடம்பெற்றது. 250-க்கும் மேற்பட்ட படங்களுக்கு 4,000-க்கும் அதிகமான பாடல்களை எழுதினார். அவற்றுள் பல இன்றும் விரும்பிக் கேட்கப்படுகின்றன."]];
 const PAGES={
-home:()=>`<div class="carousel"><div class="track" id="track">${PHOTOS.map((p,i)=>`<img src="${src(p)}" alt="${esc(cap(p))}"${i>1?' loading="lazy"':""}>`).join("")}</div><button class="arrow prev" aria-label="Previous">‹</button><button class="arrow next" aria-label="Next">›</button><div class="dots" id="dots">${PHOTOS.map((p,i)=>`<button aria-label="Photo ${i+1}"></button>`).join("")}</div></div>
+home:()=>`<div class="carousel"><div class="track" id="track">${SLIDES.map((p,i)=>`<img src="${src(p)}" alt="${esc(cap(p))}"${i>1?' loading="lazy"':""}>`).join("")}</div><button class="arrow prev" aria-label="Previous">‹</button><button class="arrow next" aria-label="Next">›</button><div class="dots" id="dots">${SLIDES.map((p,i)=>`<button aria-label="Photo ${i+1}"></button>`).join("")}</div></div>
 <div class="hero"><h1>${L("Kavignar A. Maruthakasi","கவிஞர் அ. மருதகாசி")}</h1><div class="title">${L("Thiraikavi Thilagam","திரைக்கவித் திலகம்")}</div><div class="dates">${L("13 February 1920 – 29 November 1989","13 பிப்ரவரி 1920 – 29 நவம்பர் 1989")}</div></div>
 ${para(INTRO)}
 <div class="stats"><div><b>4000+</b>${L("songs written","பாடல்கள்")}</div><div><b>250+</b>${L("films","திரைப்படங்கள்")}</div><div><b>${SONGS.length}</b>${L("lyrics on this site","இத்தளத்தில் வரிகள்")}</div></div>
@@ -264,7 +265,7 @@ contact:()=>`<h2>${L("Contact","தொடர்பு")}</h2><div class="card"><
 
 function carousel(){
   const t=$("#track"),dots=[...$("#dots").children];let i=0,hold=0;
-  const go=n=>t.scrollTo({left:((n+PHOTOS.length)%PHOTOS.length)*t.clientWidth,behavior:"smooth"});
+  const go=n=>t.scrollTo({left:((n+SLIDES.length)%SLIDES.length)*t.clientWidth,behavior:"smooth"});
   const mark=()=>{i=Math.round(t.scrollLeft/t.clientWidth);dots.forEach((d,k)=>d.classList.toggle("on",k===i))};
   t.onscroll=mark;mark();dots.forEach((d,k)=>d.onclick=()=>{hold=Date.now();go(k)});
   $(".prev").onclick=()=>{hold=Date.now();go(i-1)};$(".next").onclick=()=>{hold=Date.now();go(i+1)};
