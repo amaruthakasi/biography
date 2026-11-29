@@ -97,6 +97,8 @@ mark{background:#ffe6a3;color:inherit;border-radius:3px}
 .vtoggle i{width:34px;height:20px;border-radius:30px;background:#b9aa9d;position:relative;flex:none;transition:background .2s}
 .vtoggle i::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
 .vtoggle[aria-checked="true"]{border-color:#c4231b}
+.vtoggle:disabled{cursor:default;color:var(--ink)}
+.vtoggle[aria-checked="false"]:disabled{opacity:.5}
 .vtoggle[aria-checked="true"] i{background:#c4231b}
 .vtoggle[aria-checked="true"] i::after{transform:translateX(14px)}
 .lyrics{white-space:pre-wrap;font-size:17px;line-height:2}
@@ -273,12 +275,18 @@ function tally(list){
 }
 function results(){
   const r=state.q.trim()?find(state.q,state.scope):{list:index().map(d=>({d,line:-1}))};
-  const video=x=>!state.v||yt(x);
   const matched=r.list.filter(({d})=>passes(d.s));
+  /* the video switch always mirrors what is listed: on when every song has a video,
+     off when none has one; only a mixed list can be switched by the visitor */
+  const videos=matched.filter(({d})=>yt(d.s)).length;
+  const allVideo=matched.length>0&&videos===matched.length;
+  if(matched.length&&!videos)state.v=false;
+  const video=x=>!state.v||yt(x);
   const list=matched.filter(({d})=>video(d.s));
   fillFilters((r.list.length?r.list.map(x=>x.d.s):SONGS).filter(video));
-  $("#vid").setAttribute("aria-checked",state.v);
-  $("#vid span").textContent="Only Video Songs"+" ("+matched.filter(({d})=>yt(d.s)).length+")";
+  $("#vid").setAttribute("aria-checked",allVideo||(state.v&&videos>0));
+  $("#vid").disabled=allVideo||!videos;
+  $("#vid span").textContent="Only Video Songs ("+videos+")";
   $("#count").innerHTML=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?(state.v&&matched.length?L("No songs with video here. Turn off the video filter.","இங்கு காணொளி உள்ள பாடல் இல்லை. காணொளி வடிகட்டியை அணைக்கவும்."):r.list.length?L("No songs match these choices. Tap Clear to start again.","இந்தத் தேர்வுகளுக்குப் பாடல் இல்லை. ‘Clear’ என்பதை அழுத்தவும்."):L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்.")):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"Showing results: ")+tally(list);
   $("#reset").hidden=!(state.q||state.v||FILTERS.some(k=>state[k]));
   $("#res").innerHTML=list.slice(0,state.n).map(({d})=>{const s=d.s,u=yt(s),name=esc(songName(s));
