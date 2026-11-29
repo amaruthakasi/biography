@@ -189,10 +189,19 @@ const meta=s=>`<dl class="meta">${[[L("Movie","படம்"),s.m],[L("Year","�
 /* ---------- songs page ---------- */
 const state={q:"",scope:"all",y:"",md:"",s:"",m:"",n:25,scroll:0};
 const people=v=>v.split(",").map(x=>x.trim()).filter(Boolean);
-function options(k,label){
-  const vals=[...new Set(SONGS.flatMap(s=>k==="s"?people(s.s):[s[k]]))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
-  return `<select data-f="${k}" aria-label="${label}"><option value="">${label}</option>${vals.map(v=>`<option${state[k]===v?" selected":""}>${esc(v)}</option>`).join("")}</select>`;
+/* dependent dropdowns: each one lists only values that fit the search and the other dropdowns */
+const FILTERS=["m","y","s","md"];
+const valuesOf=(song,k)=>k==="s"?people(song.s):[song[k]];
+const passes=(song,skip)=>FILTERS.every(k=>k===skip||!state[k]||valuesOf(song,k).includes(state[k]));
+function fillFilters(songs){
+  for(const k of FILTERS){
+    const el=document.querySelector(`select[data-f="${k}"]`);
+    const vals=new Set(songs.filter(x=>passes(x,k)).flatMap(x=>valuesOf(x,k)).filter(Boolean));
+    if(state[k])vals.add(state[k]);
+    el.innerHTML=`<option value="">${el.getAttribute("aria-label")}</option>`+[...vals].sort((a,b)=>a.localeCompare(b)).map(v=>`<option${state[k]===v?" selected":""}>${esc(v)}</option>`).join("");
+  }
 }
+const options=(k,label)=>`<select data-f="${k}" aria-label="${label}"></select>`;
 function songsPage(){
   $("#main").innerHTML=`<h2>${L("Search songs","பாடல் தேடல்")}</h2>
   <div class="searchwrap"><div class="sbox"><input id="q" type="search" autocomplete="off" placeholder="${L("Tamil or Thanglish…","தமிழ் அல்லது Thanglish…")}" value="${esc(state.q)}" aria-label="Search"><button id="clr" aria-label="Clear">×</button></div>
@@ -208,8 +217,9 @@ function songsPage(){
 }
 function results(){
   const r=state.q.trim()?find(state.q,state.scope):{list:index().map(d=>({d,line:-1}))};
-  const list=r.list.filter(({d:{s}})=>(!state.m||s.m===state.m)&&(!state.y||s.y===state.y)&&(!state.md||s.md===state.md)&&(!state.s||people(s.s).includes(state.s)));
-  $("#count").textContent=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்."):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"")+list.length+" "+L(list.length>1?"songs":"song","பாடல்கள்");
+  const list=r.list.filter(({d})=>passes(d.s));
+  fillFilters(r.list.length?r.list.map(x=>x.d.s):SONGS);
+  $("#count").textContent=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?(r.list.length?L("No songs match these choices. Tap × to clear them.","இந்தத் தேர்வுகளுக்குப் பாடல் இல்லை. × அழுத்தி நீக்கவும்."):L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்.")):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"")+list.length+" "+L(list.length>1?"songs":"song","பாடல்கள்");
   $("#res").innerHTML=list.slice(0,state.n).map(({d,line})=>{const s=d.s;
     const snip=line>=0?d.lines.slice(line,line+2).map(x=>hi(x,r.words,r.q)).join("<br>"):"";
     return `<a class="card song" href="#song/${s.i}"><h3>${esc(s.ta)}</h3><div class="rom">${esc(s.t)}</div>${snip?`<div class="snip">${snip}</div>`:""}${meta(s)}${yt(s)?'<span class="badge">▶ YouTube</span>':""}</a>`}).join("")+(list.length>state.n?`<button class="cta" id="more">${L("Show more","மேலும் காட்டு")}</button>`:"");
