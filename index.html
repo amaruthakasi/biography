@@ -278,7 +278,7 @@ function results(){
   const list=matched.filter(({d})=>video(d.s));
   fillFilters((r.list.length?r.list.map(x=>x.d.s):SONGS).filter(video));
   $("#vid").setAttribute("aria-checked",state.v);
-  $("#vid span").textContent=L("Video Song","காணொளிகள்")+" ("+matched.filter(({d})=>yt(d.s)).length+")";
+  $("#vid span").textContent="Video Songs"+" ("+matched.filter(({d})=>yt(d.s)).length+")";
   $("#count").innerHTML=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?(state.v&&matched.length?L("No songs with video here. Turn off the video filter.","இங்கு காணொளி உள்ள பாடல் இல்லை. காணொளி வடிகட்டியை அணைக்கவும்."):r.list.length?L("No songs match these choices. Tap Clear to start again.","இந்தத் தேர்வுகளுக்குப் பாடல் இல்லை. ‘Clear’ என்பதை அழுத்தவும்."):L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்.")):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"Showing results: ")+tally(list);
   $("#reset").hidden=!(state.q||state.v||FILTERS.some(k=>state[k]));
   $("#res").innerHTML=list.slice(0,state.n).map(({d})=>{const s=d.s,u=yt(s),name=esc(songName(s));
