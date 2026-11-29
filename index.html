@@ -54,6 +54,20 @@ h2.band::after{width:auto;height:2px;margin:0}
 .time li::before{content:"";position:absolute;left:-8px;top:8px;width:13px;height:13px;border-radius:9px;background:var(--maroon)}
 .time b{color:var(--maroon);display:block}
 .list{padding-left:20px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:30px;padding:4px;margin-bottom:14px}
+.seg a{display:grid;place-items:center;min-height:40px;border-radius:30px;text-decoration:none;font-weight:700;color:var(--deep);-webkit-tap-highlight-color:transparent}
+.seg a.on{background:var(--maroon);color:#fff}
+.videos{display:grid;gap:14px}
+.vcard{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+a.vcard:active{transform:scale(.98)}
+.thumb{position:relative;display:block;aspect-ratio:16/9;background:var(--deep)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#c4231b;display:grid;place-items:center;box-shadow:0 3px 12px #0007}
+.thumb svg{width:22px;height:22px;fill:#fff;margin-left:3px}
+.soon .thumb i{background:#0008}
+.vname{display:block;padding:10px 14px;font:600 16px/1.5 "Source Serif 4","Noto Serif Tamil",serif;color:var(--deep)}
+.vname small{display:block;font:400 13px/1.5 Inter,"Noto Sans Tamil",sans-serif;color:var(--soft)}
+@media(min-width:600px){.videos{grid-template-columns:1fr 1fr}}
 .gal{columns:2;column-gap:8px}
 .gal button{border:0;background:none;width:100%;display:block;margin-bottom:8px;break-inside:avoid}
 .gal img{width:100%;display:block;border-radius:10px}
@@ -154,6 +168,7 @@ footer a{color:#ffd98a}
 <div id="box" role="dialog" aria-modal="true"><img alt=""><button data-a="x" style="top:12px;right:12px" aria-label="Close">×</button><button data-a="-1" style="left:8px" aria-label="Previous">‹</button><button data-a="1" style="right:8px" aria-label="Next">›</button></div>
 <script src="songs.js"></script>
 <script src="youtube.js"></script>
+<script src="videos.js"></script>
 <script>
 const EMAIL="maruthakasi.a@gmail.com";
 const PHOTOS=[4,10,7,9,11,8,3,5,2,1,6];
@@ -335,9 +350,23 @@ family:()=>`<h2>${L("Family","குடும்பம்")}</h2>${para([
 ["Maruthakasi was the son of Ayyamperumal Udaiyar and Milagayi Ammal.","மருதகாசியின் பெற்றோர் அய்யம்பெருமாள் உடையார் – மிளகாயி அம்மாள்."],
 ["He married Dhanakodi Ammal in 1940. They had six sons and three daughters.","1940-ல் தனக்கோடி அம்மாளை மணந்தார். இவர்களுக்கு ஆறு மகன்களும் மூன்று மகள்களும்."],
 ["His son Marudhabarani became a screenplay and dialogue writer for films.","இவரது மகன் மருதபரணி திரைக்கதை, உரையாடல் எழுத்தாளர்."]])}`,
-gallery:()=>`<h2>${L("Gallery","படத்தொகுப்பு")}</h2><div class="gal">${PHOTOS.map((p,i)=>`<button data-i="${i}"><img src="${src(p,"-s")}" loading="lazy" alt="${esc(cap(p))}"></button>`).join("")}</div>`,
+gallery:tab=>{const v=tab==="videos",link=(on,to,name)=>`<a href="#${to}"${on?' class="on" aria-current="true"':""}>${name}</a>`;
+return `<h2>${L("Gallery","படத்தொகுப்பு")}</h2><div class="seg">${link(!v,"gallery",L("Photos","புகைப்படங்கள்"))}${link(v,"gallery/videos",L("Videos","காணொளிகள்"))}</div>`
++(v?videoCards():`<div class="gal">${PHOTOS.map((p,i)=>`<button data-i="${i}"><img src="${src(p,"-s")}" loading="lazy" alt="${esc(cap(p))}"></button>`).join("")}</div>`)},
 
 };
+
+/* Gallery > Videos: the list lives in videos.js */
+const youtubeThumb=u=>{const m=u.match(/(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?`https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg`:""};
+function videoCards(){
+  const list=window.VIDEOS||[];
+  if(!list.length)return `<p>${L("Videos coming soon.","காணொளிகள் விரைவில்.")}</p>`;
+  return `<div class="videos">${list.map(x=>{
+    const u=/^https:\/\/(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//.test(x.link||"")?x.link:"";
+    const own=youtubeThumb(u),pic=x.image||own,name=L(x.title,x.titleTa||x.title)||"";
+    const inner=`<span class="thumb">${pic?`<img src="${esc(pic)}" data-other="${esc(x.image?own:"")}" loading="lazy" alt="">`:""}<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg></i></span><span class="vname">${esc(name)}${u?"":`<small>${L("Link coming soon","இணைப்பு விரைவில்")}</small>`}</span>`;
+    return u?`<a class="vcard" href="${esc(u)}" target="_blank" rel="noopener">${inner}</a>`:`<div class="vcard soon">${inner}</div>`}).join("")}</div>`;
+}
 
 /* the home page numbers run up from zero once they are on screen */
 function countUp(){
@@ -392,7 +421,9 @@ function render(){
   for(const a of $("#tabs").children){const p=a.dataset.p;a.querySelector("span").textContent=L(...TAB_NAMES[p]);a.classList.toggle("on",p===cur);p===cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current")}
   if(page==="song")songPage(decodeURIComponent(id||""));
   else if(cur==="songs")songsPage();
-  else{$("#main").innerHTML=PAGES[cur]();if(cur==="home"){carousel();countUp()}if(cur==="gallery")$(".gal").onclick=e=>{const b=e.target.closest("button");if(b)box(+b.dataset.i)}}
+  else{$("#main").innerHTML=PAGES[cur](id);if(cur==="home"){carousel();countUp()}if($(".gal"))$(".gal").onclick=e=>{const b=e.target.closest("button");if(b)box(+b.dataset.i)};
+    /* a missing picture falls back to YouTube's own thumbnail */
+    document.querySelectorAll(".thumb img").forEach(im=>im.onerror=()=>{const o=im.dataset.other;if(o){im.dataset.other="";im.src=o}else im.remove()})}
   scrollTo(0,page==="songs"&&last==="song"?state.scroll:0);
   /* older links such as #career or #contact open the matching part of the page */
   const part=SECTIONS.includes(page)?$("#sec-"+page):page==="contact"?$("#foot"):null;
