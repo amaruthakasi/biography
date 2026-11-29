@@ -72,7 +72,7 @@ p{margin:0 0 14px}
 #q::-webkit-search-cancel-button{display:none}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 .filters select{min-width:0;width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px;font-size:14px}
-.count{font-size:13.5px;color:var(--soft);margin:4px 0 8px}
+.count{white-space:pre-wrap;font-size:14.5px;font-weight:700;color:var(--maroon);margin:4px 0 8px}
 .song{display:block;text-decoration:none;color:inherit}
 .song h3{margin:0;font-size:17.5px}
 .rom{color:var(--soft);font-size:14px}
@@ -211,11 +211,18 @@ function songsPage(){
   $(".filters").onchange=e=>{state[e.target.dataset.f]=e.target.value;state.n=25;results()};
   results();
 }
+/* a movie is chosen: song count only; year, singer or music director: movie and song counts */
+function tally(list){
+  const n=list.length;
+  if(!FILTERS.some(k=>state[k]))return n+" "+L(n>1?"songs":"song","பாடல்கள்");
+  const songs=L("Songs","பாடல்கள்")+": "+n;
+  return state.m?songs:L("Movies","படங்கள்")+": "+new Set(list.map(x=>x.d.s.m)).size+"  |  "+songs;
+}
 function results(){
   const r=state.q.trim()?find(state.q,state.scope):{list:index().map(d=>({d,line:-1}))};
   const list=r.list.filter(({d})=>passes(d.s));
   fillFilters(r.list.length?r.list.map(x=>x.d.s):SONGS);
-  $("#count").textContent=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?(r.list.length?L("No songs match these choices. Tap × to clear them.","இந்தத் தேர்வுகளுக்குப் பாடல் இல்லை. × அழுத்தி நீக்கவும்."):L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்.")):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"")+list.length+" "+L(list.length>1?"songs":"song","பாடல்கள்");
+  $("#count").textContent=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?(r.list.length?L("No songs match these choices. Tap × to clear them.","இந்தத் தேர்வுகளுக்குப் பாடல் இல்லை. × அழுத்தி நீக்கவும்."):L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்.")):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"")+tally(list);
   $("#res").innerHTML=list.slice(0,state.n).map(({d,line})=>{const s=d.s;
     const snip=line>=0?d.lines.slice(line,line+2).map(x=>hi(x,r.words,r.q)).join("<br>"):"";
     return `<a class="card song" href="#song/${s.i}"><h3>${esc(s.ta)}</h3><div class="rom">${esc(s.t)}</div>${snip?`<div class="snip">${snip}</div>`:""}${meta(s)}${yt(s)?'<span class="badge">▶ YouTube</span>':""}</a>`}).join("")+(list.length>state.n?`<button class="cta" id="more">${L("Show more","மேலும் காட்டு")}</button>`:"");
