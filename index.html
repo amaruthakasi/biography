@@ -70,9 +70,6 @@ p{margin:0 0 14px}
 .sbox input{flex:1;min-width:0;border:2px solid var(--maroon);border-radius:12px;background:#fff;padding:10px 14px;font-size:16px}
 .sbox button{border:1px solid var(--line);background:var(--card);border-radius:12px;width:46px;font-size:20px}
 #q::-webkit-search-cancel-button{display:none}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
-.chips button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:30px;padding:3px 13px;font-size:13.5px}
-.chips button.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 .filters select{min-width:0;width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px;font-size:14px}
 .count{font-size:13.5px;color:var(--soft);margin:4px 0 8px}
@@ -205,13 +202,12 @@ const options=(k,label)=>`<select data-f="${k}" aria-label="${label}"></select>`
 function songsPage(){
   $("#main").innerHTML=`<h2>${L("Search songs","பாடல் தேடல்")}</h2>
   <div class="searchwrap"><div class="sbox"><input id="q" type="search" autocomplete="off" placeholder="${L("Tamil or Thanglish…","தமிழ் அல்லது Thanglish…")}" value="${esc(state.q)}" aria-label="Search"><button id="clr" aria-label="Clear">×</button></div>
-  <div class="chips">${[["all","All","அனைத்தும்"],["title","Title","தலைப்பு"],["lyrics","Lyrics","வரிகள்"],["movie","Movie","படம்"],["people","Singer / Cast / Music","பாடகர் / நடிகர் / இசை"]].map(c=>`<button data-s="${c[0]}" class="${state.scope===c[0]?"on":""}">${L(c[1],c[2])}</button>`).join("")}</div></div>
+  </div>
   <div class="filters">${options("m",L("All movies","எல்லாப் படங்கள்"))}${options("y",L("All years","எல்லா ஆண்டுகள்"))}${options("s",L("All singers","எல்லாப் பாடகர்கள்"))}${options("md",L("All music directors","எல்லா இசையமைப்பாளர்கள்"))}</div>
   <div class="count" id="count" aria-live="polite"></div><div id="res"></div>`;
   let timer;
   $("#q").oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>{state.q=e.target.value;state.n=25;results()},200)};
   $("#clr").onclick=()=>{state.q=$("#q").value="";Object.assign(state,{y:"",md:"",s:"",m:"",n:25});songsPage();$("#q").focus()};
-  $(".chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;state.scope=b.dataset.s;document.querySelectorAll(".chips button").forEach(x=>x.classList.toggle("on",x===b));results()};
   $(".filters").onchange=e=>{state[e.target.dataset.f]=e.target.value;state.n=25;results()};
   results();
 }
