@@ -6,7 +6,7 @@
 //   link    : the YouTube address, e.g. "https://www.youtube.com/watch?v=..."
 //             A card without a link says "Link coming soon".
 window.VIDEOS = [
-  { image: "photos/video-1.jpg", title: "Video 1", titleTa: "காணொளி 1", link: "" },
+  { image: "", title: "Video 1", titleTa: "காணொளி 1", link: "https://youtu.be/rF6zv9ufG9c" },
   { image: "photos/video-2.jpg", title: "Video 2", titleTa: "காணொளி 2", link: "" },
   { image: "photos/video-3.jpg", title: "Video 3", titleTa: "காணொளி 3", link: "" },
   { image: "photos/video-4.jpg", title: "Video 4", titleTa: "காணொளி 4", link: "" },
