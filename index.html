@@ -62,23 +62,32 @@ h2.band::after{width:auto;height:2px;margin:0}
 #box img{max-width:100%;max-height:88vh}
 #box button{position:absolute;background:#0008;color:#fff;border:1px solid #fff5;border-radius:10px;width:46px;height:46px;font-size:24px}
 .searchwrap{position:sticky;top:0;z-index:10;background:var(--bg);padding:10px 0 6px}
-.sbox{display:flex;gap:6px}
-.sbox input{flex:1;min-width:0;border:2px solid var(--maroon);border-radius:12px;background:#fff;padding:10px 14px;font-size:16px}
-.sbox button{border:1px solid var(--line);background:var(--card);border-radius:12px;width:46px;font-size:20px}
+.sbox{position:relative}
+.sbox input{display:block;width:100%;border:2px solid var(--maroon);border-radius:12px;background:#fff;padding:10px 48px 10px 14px;font-size:16px;text-overflow:ellipsis}
+.sbox button{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:42px;height:42px;border:0;background:none;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+.sbox button[hidden]{display:none}
+.sbox button span{width:24px;height:24px;border-radius:50%;background:var(--line);color:var(--deep);display:grid;place-items:center}
+.sbox button svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round}
+.sbox button:active span{background:var(--gold)}
 #q::-webkit-search-cancel-button{display:none}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
 .filters select{min-width:0;width:100%;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px;font-size:14px}
-.tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin:4px 0 10px}
-.count{flex:1 1 0;min-width:0;font-size:13.5px;line-height:1.5;font-weight:700;color:var(--maroon)}
-.count.msg{flex-basis:100%}
+.titlebar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 8px;margin:22px 0 4px}
+.titlebar h2{margin:0}
+.tools{display:flex;align-items:center;gap:8px;min-height:38px;margin:2px 0 6px}
+.count{flex:1;min-width:0;font-size:13.5px;line-height:1.5;color:var(--soft)}
+.count b{color:var(--maroon);white-space:nowrap}
+.reset{flex:none;border:0;background:none;color:var(--maroon);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:38px;padding:0 2px 0 10px;-webkit-tap-highlight-color:transparent}
+.reset[hidden]{display:none}
+.reset:active{color:var(--gold)}
 .rom{color:var(--soft);font-size:14px}
 .meta{font-size:13.5px;display:grid;grid-template-columns:auto 1fr;gap:0 10px}
 .meta dt{color:var(--soft)}
 mark{background:#ffe6a3;color:inherit;border-radius:3px}
 .item{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;min-height:52px}
-.play,.noplay{flex:0 0 48px;display:grid;place-items:center}
-.play i,.noplay i{width:30px;height:30px;border-radius:50%;background:#c4231b;display:grid;place-items:center}
-.play svg,.noplay svg{width:14px;height:14px;fill:#fff;margin-left:2px}
+.play,.noplay{flex:0 0 44px;display:grid;place-items:center}
+.play i,.noplay i{width:24px;height:24px;border-radius:50%;background:#c4231b;display:grid;place-items:center}
+.play svg,.noplay svg{width:11px;height:11px;fill:#fff;margin-left:2px}
 .noplay i{background:#e6ded3}
 .noplay svg{fill:#b4a799}
 .song{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:9px 10px 9px 2px;text-decoration:none;color:inherit}
@@ -97,7 +106,7 @@ footer{background:var(--deep);color:#f3dcc0;text-align:center;padding:24px 16px 
 footer a{color:#ffd98a}
 #foot p{max-width:420px;margin:0 auto 6px}
 #foot .mail{display:inline-block;font-size:15.5px;font-weight:700;padding:6px 0;margin-bottom:10px}
-@media(max-width:400px){.count{font-size:12.5px}.vtoggle{font-size:12px;gap:5px;padding:4px 8px 4px 5px}}
+@media(max-width:400px){.titlebar h2{font-size:22px}.count{font-size:12.5px}.vtoggle{font-size:12px;gap:5px;padding:4px 8px 4px 5px}}
 @media(min-width:760px){.gal{columns:3}.stats b{font-size:30px}}
 :root{--tabs:calc(64px + env(safe-area-inset-bottom,0px))}
 #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;height:var(--tabs);padding:0 max(8px,calc(50% - 250px)) env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--deep);border-top:3px solid var(--gold);box-shadow:0 -4px 16px #0003;user-select:none;-webkit-user-select:none}
@@ -242,24 +251,25 @@ function fillFilters(songs){
 }
 const options=(k,label)=>`<select data-f="${k}" aria-label="${label}"></select>`;
 function songsPage(){
-  $("#main").innerHTML=`<h2>${L("Search Songs","பாடல் தேடல்")}</h2>
-  <div class="searchwrap"><div class="sbox"><input id="q" type="search" autocomplete="off" placeholder="${L("Tamil or Thanglish…","தமிழ் அல்லது Thanglish…")}" value="${esc(state.q)}" aria-label="Search"><button id="clr" aria-label="Clear">×</button></div>
+  $("#main").innerHTML=`<div class="titlebar"><h2>${L("Search Songs","பாடல் தேடல்")}</h2><button class="vtoggle" id="vid" role="switch"><i></i><span></span></button></div>
+  <div class="searchwrap"><div class="sbox"><input id="q" type="search" autocomplete="off" placeholder="${L("Tamil or Thanglish…","தமிழ் அல்லது Thanglish…")}" value="${esc(state.q)}" aria-label="Search"><button id="clr" type="button" aria-label="${L("Clear search words","தேடல் சொல்லை நீக்கு")}"${state.q?"":" hidden"}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></span></button></div>
   </div>
   <div class="filters">${options("m",L("All Movies","எல்லாப் படங்கள்"))}${options("y",L("All Years","எல்லா ஆண்டுகள்"))}${options("s",L("All Singers","எல்லாப் பாடகர்கள்"))}${options("md",L("All Music Directors","எல்லா இசையமைப்பாளர்கள்"))}</div>
-  <div class="tools"><div class="count" id="count" aria-live="polite"></div><button class="vtoggle" id="vid" role="switch"><i></i><span></span></button></div><div id="res"></div>`;
+  <div class="tools"><div class="count" id="count" aria-live="polite"></div><button class="reset" id="reset" type="button" hidden>Clear</button></div><div id="res"></div>`;
   let timer;
-  $("#q").oninput=e=>{clearTimeout(timer);timer=setTimeout(()=>{state.q=e.target.value;state.n=25;results()},200)};
-  $("#clr").onclick=()=>{state.q=$("#q").value="";Object.assign(state,{v:false,y:"",md:"",s:"",m:"",n:25});songsPage();$("#q").focus()};
+  $("#q").oninput=e=>{$("#clr").hidden=!e.target.value;clearTimeout(timer);timer=setTimeout(()=>{state.q=e.target.value;state.n=25;results()},200)};
+  /* the icon in the box clears only the typed words */
+  $("#clr").onclick=()=>{clearTimeout(timer);state.q=$("#q").value="";state.n=25;$("#clr").hidden=true;results();$("#q").focus()};
+  /* Clear resets the words, the dropdowns and the video switch */
+  $("#reset").onclick=()=>{clearTimeout(timer);Object.assign(state,{q:"",v:false,y:"",md:"",s:"",m:"",n:25});songsPage()};
   $("#vid").onclick=()=>{state.v=!state.v;state.n=25;results()};
   $(".filters").onchange=e=>{state[e.target.dataset.f]=e.target.value;state.n=25;results()};
   results();
 }
-/* a movie is chosen: song count only; year, singer or music director: movie and song counts */
+/* "12 Movies | 23 Songs" */
 function tally(list){
-  const n=list.length;
-  if(!FILTERS.some(k=>state[k]))return n+"\u00a0"+L(n>1?"songs":"song","பாடல்கள்");
-  const songs=L("Songs","பாடல்கள்")+":\u00a0"+n;
-  return state.m?songs:L("Movies","படங்கள்")+":\u00a0"+new Set(list.map(x=>x.d.s.m)).size+" | "+songs;
+  const part=(n,en,ta)=>`<b>${n}\u00a0${L(en[n===1?0:1],ta[n===1?0:1])}</b>`;
+  return part(new Set(list.map(x=>x.d.s.m)).size,["Movie","Movies"],["படம்","படங்கள்"])+" | "+part(list.length,["Song","Songs"],["பாடல்","பாடல்கள்"]);
 }
 function results(){
   const r=state.q.trim()?find(state.q,state.scope):{list:index().map(d=>({d,line:-1}))};
@@ -269,8 +279,8 @@ function results(){
   fillFilters((r.list.length?r.list.map(x=>x.d.s):SONGS).filter(video));
   $("#vid").setAttribute("aria-checked",state.v);
   $("#vid span").textContent=L("Video Song","காணொளிகள்")+" ("+matched.filter(({d})=>yt(d.s)).length+")";
-  $("#count").textContent=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?(state.v&&matched.length?L("No songs with video here. Turn off the video filter.","இங்கு காணொளி உள்ள பாடல் இல்லை. காணொளி வடிகட்டியை அணைக்கவும்."):r.list.length?L("No songs match these choices. Tap × to clear them.","இந்தத் தேர்வுகளுக்குப் பாடல் இல்லை. × அழுத்தி நீக்கவும்."):L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்.")):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"")+tally(list);
-  $("#count").classList.toggle("msg",!!(r.short||r.close||!list.length));
+  $("#count").innerHTML=r.short?L("Type at least 2 letters","குறைந்தது 2 எழுத்துகள் தட்டச்சு செய்யவும்"):!list.length?(state.v&&matched.length?L("No songs with video here. Turn off the video filter.","இங்கு காணொளி உள்ள பாடல் இல்லை. காணொளி வடிகட்டியை அணைக்கவும்."):r.list.length?L("No songs match these choices. Tap Clear to start again.","இந்தத் தேர்வுகளுக்குப் பாடல் இல்லை. ‘Clear’ என்பதை அழுத்தவும்."):L("No songs found. Try fewer words or another spelling.","பாடல் கிடைக்கவில்லை. வேறு சொல்லை முயலவும்.")):(r.close?L("No exact match. Closest results: ","சரியான பொருத்தம் இல்லை. நெருங்கிய முடிவுகள்: "):"Showing results: ")+tally(list);
+  $("#reset").hidden=!(state.q||state.v||FILTERS.some(k=>state[k]));
   $("#res").innerHTML=list.slice(0,state.n).map(({d})=>{const s=d.s,u=yt(s),name=esc(songName(s));
     return `<div class="item">${u?`<a class="play" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${L("Play on YouTube","YouTube-ல் இயக்கு")}: ${name}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg></i></a>`:`<span class="noplay" role="img" aria-label="${L("No video","காணொளி இல்லை")}"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l15 8-15 8z"/></svg></i></span>`}<a class="song" href="#song/${s.i}"><span>${name}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div>`}).join("")+(list.length>state.n?`<button class="cta" id="more">${L("Show more","மேலும் காட்டு")}</button>`:"");
   const more=$("#more");if(more)more.onclick=()=>{state.n+=25;results()};
